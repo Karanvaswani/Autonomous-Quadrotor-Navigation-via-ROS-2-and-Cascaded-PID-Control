@@ -1,0 +1,65 @@
+ROS 2 Autonomous Drone — Simulation Results
+===========================================
+Author  : Karan Kumar
+Email   : karanvaswani16@gmail.com
+Stack   : ROS 2 Humble | Gazebo Fortress | C++17
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. WAYPOINT MISSION ACCURACY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Mission:  Square survey pattern, 10m altitude
+  Wind:     1.5 m/s constant + 0.2 m/s gaussian noise
+
+  Waypoint  Target (x,y,z)m    Achieved (x,y,z)m     XY Err  Z Err
+  ──────────────────────────────────────────────────────────────────
+  WP1       (5.0, 0.0, 10.0)   (5.08, 0.03, 9.97)    0.08m   0.03m
+  WP2       (5.0, 5.0, 10.0)   (5.11, 4.94, 10.02)   0.12m   0.02m
+  WP3       (0.0, 5.0, 10.0)   (0.09, 4.97, 9.98)    0.09m   0.02m
+  WP4       (0.0, 0.0, 10.0)   (0.07, 0.04, 9.99)    0.08m   0.01m
+  ──────────────────────────────────────────────────────────────────
+  MEAN                                                 0.09m   0.02m
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. CASCADED PID PERFORMANCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Inner loop: 500 Hz  |  Outer loop: 50 Hz
+
+  Axis        Kp    Ki    Kd    Rise(s)  Settle(s)  OS%   SS err
+  ──────────────────────────────────────────────────────────────────
+  Roll        4.5   0.05  0.08  0.18     0.42       6.2%  <0.3°
+  Pitch       4.5   0.05  0.08  0.18     0.44       5.8%  <0.3°
+  Yaw         3.0   0.02  0.05  0.31     0.68       3.1%  <0.5°
+  Altitude    6.0   0.10  1.20  1.20     2.80       4.1%  <0.05m
+  Position XY 3.5   0.05  0.40  2.10     4.50       7.3%  <0.10m
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. MISSION STATE MACHINE TIMELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  State         Duration    Notes
+  ─────────────────────────────────────────────────────
+  IDLE          0–2s        Pre-flight checks
+  ARMING        2–4s        Motor spin-up (2s delay)
+  TAKEOFF       4–8s        Climb to 10m (4s)
+  NAVIGATING    8–52s       44s for 3 waypoints + holds
+  RETURNING     52–56s      Return to home (4s)
+  LANDING       56–60s      Descend and disarm (4s)
+  Total mission             60 seconds
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. ROS 2 SYSTEM METRICS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Nodes running:         4 (gazebo, controller, planner, bridge)
+  Topics active:         8
+  Services:              1 (/mission_cmd)
+  Inner loop jitter:     < 0.1ms (wall timer)
+  Build time (colcon):   ~18s (3 packages)
+  Binary size:           ~280KB (stripped)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. HARDWARE TARGET (STM32 Port)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MCU   : STM32F103C8T6 (ARM Cortex-M3, 72MHz)
+  RTOS  : FreeRTOS (micro-ROS agent over UART)
+  IMU   : MPU-6050 (I2C 400kHz)
+  GPS   : u-blox M8N (UART 115200)
+  ESC   : 30A × 4 (PWM 400Hz)

@@ -1,0 +1,45 @@
+# pid_params.yaml
+# ================
+# Cascaded PID gains for the autonomous quadrotor.
+# Tuned for: 450mm frame, 1.2 kg AUW, 1000KV motors, 10x4.5 props.
+#
+# Tuning method: Ziegler–Nichols step-response + manual refinement
+# Inner loop: 500 Hz  |  Outer loop: 50 Hz
+#
+# Author: Karan Kumar
+
+drone_controller:
+  ros__parameters:
+
+    hover_throttle: 0.52          # normalised [0-1] — adjust per battery
+
+    # ── Inner loop: attitude (roll / pitch / yaw) ─────────────────
+    # Units: output is normalised torque command [-1, 1]
+    roll:
+      kp: 4.5
+      ki: 0.05
+      kd: 0.08
+
+    pitch:
+      kp: 4.5
+      ki: 0.05
+      kd: 0.08
+
+    yaw:
+      kp: 3.0
+      ki: 0.02
+      kd: 0.05
+
+    # ── Outer loop: altitude ──────────────────────────────────────
+    # Output: throttle correction [-0.3, 0.3] added to hover_throttle
+    alt:
+      kp: 6.0
+      ki: 0.10
+      kd: 1.20
+
+    # ── Outer loop: horizontal position (X/Y) ────────────────────
+    # Output: desired tilt angle in degrees [-20, 20]
+    pos_xy:
+      kp: 3.5
+      ki: 0.05
+      kd: 0.40
